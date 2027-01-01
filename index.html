@@ -47,7 +47,7 @@ body.land #land{display:block!important}
 .right .card{padding:10px 14px;margin:8px 0}
 @media (orientation:landscape){body:not(.port) #toggle{top:auto;bottom:12px}body:not(.port) #nav{display:none}body:not(.port) .page{display:none!important}body:not(.port) #land{display:block!important}}
 
-#shubo{position:fixed;left:2px;top:58px;z-index:50;pointer-events:none;width:190px}
+#shubo{position:fixed;left:2px;top:58px;z-index:50;pointer-events:auto;width:190px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
 #shubo img{display:block;transition:opacity .45s ease,transform .45s ease;width:190px;height:auto}
 #shubo .tag{font-size:10px;color:#ffd166;letter-spacing:1px}
 @keyframes shuboWalk{0%{left:4px;transform:scaleX(1)}49%{transform:scaleX(1)}50%{left:calc(100% - 136px);transform:scaleX(-1)}99%{transform:scaleX(-1)}100%{left:4px;transform:scaleX(1)}}
@@ -225,4 +225,23 @@ shuboEl=document.getElementById('shubo');shuboImg=document.getElementById('shubo
 [].forEach(function(u){var i=new Image();i.src=u;});
 shuboImg.style.width='150px';shuboImg.style.marginLeft='20px';
 });
+
+(function(){
+var el=document.getElementById('shubo');
+try{var saved=localStorage.getItem('shuboPos');if(saved){var o=JSON.parse(saved);el.style.left=o.x+'px';el.style.top=o.y+'px';}}catch(e){}
+var drag=null;
+function start(e){var t=e.touches?e.touches[0]:e;drag={dx:t.clientX-el.offsetLeft,dy:t.clientY-el.offsetTop};e.preventDefault();}
+function move(e){if(!drag)return;var t=e.touches?e.touches[0]:e;
+var x=Math.max(-40,Math.min(window.innerWidth-120,t.clientX-drag.dx));
+var y=Math.max(0,Math.min(window.innerHeight-100,t.clientY-drag.dy));
+el.style.left=x+'px';el.style.top=y+'px';e.preventDefault();}
+function end(){if(!drag)return;drag=null;
+try{localStorage.setItem('shuboPos',JSON.stringify({x:el.offsetLeft,y:el.offsetTop}));}catch(e){}}
+el.addEventListener('touchstart',start,false);
+document.addEventListener('touchmove',move,{passive:false});
+document.addEventListener('touchend',end,false);
+el.addEventListener('mousedown',start,false);
+document.addEventListener('mousemove',move,false);
+document.addEventListener('mouseup',end,false);
+})();
 </script></body></html>
